@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <button id="fetchButton">Fetch</button>
+  <button id="addButton">Add</button>
+  <div id="resultsArea"></div>
+
+  <script>
+    const fetchButton = document.getElementById("fetchButton");
+    const addButton = document.getElementById("addButton");
+    const resultsArea = document.getElementById("resultsArea");
+
+    function printFlat(obj, indent="") {
+      let result = "";
+      Object.entries(obj).map(e => result += `${indent}${e[0]} => ${typeof e[1] === "object" ? "\n" + printFlat(e[1], indent+"  ") : e[1]}\n`);
+      return result;
+    }
+
+    async function talkToGraphQL(params) {
+      const data = await (await fetch("http://localhost:12345/graphql", params)).json();
+      resultsArea.innerHTML = `<pre>${printFlat(data)}</pre>`;
+    }
+    
+    fetchButton.onclick = async (evt) => {
+      const query = `query {
+        book(id: 3) {
+          title
+          author
+        }
+      }`;
+      const params = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ query })
+      }
+      
+      await talkToGraphQL(params);
+    }
+
+    addButton.onclick = async (evt) => {
+      const query = `mutation {
+        addBook(input: {
+          title: "1984"
+          author: "George Orwell"
+          year: 1949
+          genre: "Dystopian"
+        }) {
+          id
+          title
+          author
+        }
+      }`;
+      const params = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ query })
+      }
+
+      await talkToGraphQL(params);
+    }
+  </script>
+</body>
+</html>
